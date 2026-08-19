@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Panel — SAAD Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0c; --bg-soft:#131316; --surface:#17171b; --surface-2:#1e1e23;
+  --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.16);
+  --text:#f4f2ec; --text-dim:#b9b7bf; --muted:#86848d;
+  --orange:#ff6a1f; --orange-soft:#ff9457; --blue:#29d3ff; --blue-deep:#1c8fff;
+  --green:#3ddc84; --red:#ff5468;
+  --f-display:'Sora','Segoe UI',sans-serif; --f-body:'Inter','Segoe UI',sans-serif; --f-mono:'Space Mono',monospace;
+  --radius-sm:10px; --radius-md:16px; --radius-lg:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--f-body);line-height:1.5;min-height:100vh}
+a{color:inherit}
+button,input,select,textarea{font-family:inherit;color:inherit}
+input,select,textarea{background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:11px 13px;font-size:.92rem;width:100%;outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--orange)}
+textarea{resize:vertical;min-height:80px}
+label{display:block;font-size:.78rem;color:var(--text-dim);margin-bottom:6px;font-weight:600;letter-spacing:.01em}
+.field{margin-bottom:16px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.field-row{grid-template-columns:1fr}}
+
+button{cursor:pointer;border:none;border-radius:100px;font-weight:600;font-size:.9rem;padding:11px 20px;transition:transform .1s, opacity .15s}
+button:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(120deg,var(--orange),var(--blue));color:#0a0a0c}
+.btn-primary:hover{opacity:.9}
+.btn-ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong)}
+.btn-ghost:hover{border-color:var(--orange)}
+.btn-danger{background:rgba(255,84,104,.12);color:var(--red);border:1px solid rgba(255,84,104,.35)}
+.btn-danger:hover{background:rgba(255,84,104,.2)}
+.btn-sm{padding:7px 14px;font-size:.8rem}
+
+/* ---------- Login / Setup screens ---------- */
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.gate-card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-lg);padding:36px}
+.gate-logo{font-family:var(--f-display);font-weight:800;font-size:1.4rem;margin-bottom:6px}
+.gate-logo span{color:var(--orange)}
+.gate-sub{color:var(--muted);font-size:.88rem;margin-bottom:26px}
+.gate-error{background:rgba(255,84,104,.1);border:1px solid rgba(255,84,104,.3);color:var(--red);padding:10px 14px;border-radius:var(--radius-sm);font-size:.85rem;margin-bottom:16px;display:none}
+.gate-hint{margin-top:20px;font-size:.78rem;color:var(--muted);background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px}
+.gate-hint code{font-family:var(--f-mono);color:var(--orange-soft)}
+
+/* ---------- App shell ---------- */
+.app{display:none;min-height:100vh;grid-template-columns:250px 1fr}
+.app.active{display:grid}
+.sidebar{background:var(--bg-soft);border-right:1px solid var(--border);padding:22px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-logo{font-family:var(--f-display);font-weight:800;font-size:1.15rem;padding:0 10px 20px}
+.sidebar-logo span{color:var(--orange)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:var(--radius-sm);color:var(--text-dim);font-size:.88rem;font-weight:600;cursor:pointer;margin-bottom:2px}
+.nav-item:hover{background:var(--surface)}
+.nav-item.active{background:var(--surface-2);color:var(--text)}
+.nav-item .ic{width:18px;text-align:center;opacity:.85}
+.sidebar-foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--border)}
+.gh-status{font-size:.72rem;color:var(--muted);padding:8px 10px;font-family:var(--f-mono)}
+.gh-status .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px}
+
+.main{padding:32px 40px;max-width:920px}
+.main-head{margin-bottom:26px}
+.main-head h1{font-family:var(--f-display);font-size:1.6rem;font-weight:700}
+.main-head p{color:var(--muted);font-size:.9rem;margin-top:6px}
+.panel{background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-lg);padding:26px;margin-bottom:20px}
+.panel h2{font-family:var(--f-display);font-size:1.05rem;margin-bottom:16px}
+.panel-sub{color:var(--muted);font-size:.82rem;margin-top:-10px;margin-bottom:18px}
+
+.save-row{display:flex;align-items:center;gap:14px;margin-top:6px}
+.save-msg{font-size:.82rem;color:var(--green);display:none}
+.save-msg.err{color:var(--red)}
+
+/* item list rows (services/portfolio/awards) */
+.item-card{border:1px solid var(--border-strong);border-radius:var(--radius-md);padding:18px;margin-bottom:14px;background:var(--bg-soft)}
+.item-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.item-card-head strong{font-family:var(--f-display)}
+.item-actions{display:flex;gap:8px}
+.add-new-title{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-soft);margin-bottom:14px}
+
+/* image upload */
+.img-upload{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.img-preview{width:96px;height:96px;border-radius:var(--radius-sm);object-fit:cover;background:var(--bg-soft);border:1px solid var(--border-strong)}
+.img-preview.empty{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.7rem;text-align:center;padding:6px}
+
+/* theme picker */
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.theme-card{border:2px solid var(--border-strong);border-radius:var(--radius-md);overflow:hidden;cursor:pointer;transition:border-color .15s}
+.theme-card.selected{border-color:var(--orange)}
+.theme-swatch{height:80px;display:flex}
+.theme-swatch span{flex:1}
+.theme-card-body{padding:12px 14px;background:var(--surface)}
+.theme-card-body strong{display:block;font-size:.9rem;margin-bottom:2px}
+.theme-card-body small{color:var(--muted);font-size:.72rem}
+.theme-badge{display:inline-block;margin-top:8px;font-size:.7rem;font-family:var(--f-mono);color:var(--green)}
+
+/* credential display box */
+.cred-box{background:var(--bg-soft);border:1px solid var(--border-strong);border-radius:var(--radius-md);padding:18px 20px;font-family:var(--f-mono);margin-bottom:10px}
+.cred-box div{margin-bottom:6px}
+.cred-box b{color:var(--orange-soft)}
+.warn-box{background:rgba(255,148,87,.08);border:1px solid rgba(255,148,87,.35);border-radius:var(--radius-md);padding:14px 16px;font-size:.85rem;color:var(--orange-soft);margin-top:14px}
+
+.toast{position:fixed;bottom:26px;right:26px;background:var(--surface-2);border:1px solid var(--border-strong);border-radius:var(--radius-md);padding:14px 18px;font-size:.85rem;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:999;display:none;max-width:320px}
+.toast.show{display:block}
+.toast.success{border-color:rgba(61,220,132,.4)}
+.toast.error{border-color:rgba(255,84,104,.4)}
+
+.hidden{display:none !important}
+.section{display:none}
+.section.active{display:block}
+.top-link{color:var(--blue);font-size:.85rem;text-decoration:underline}
+.small-muted{color:var(--muted);font-size:.8rem}
+
+</style>
+</head>
+<body>
+
+<!-- generic error banner: shows the real error message instead of the page silently doing nothing -->
+<div class="gate" id="gate-js-error" style="display:none">
+  <div class="gate-card">
+    <div class="gate-logo">⚠️ Something went wrong</div>
+    <div class="gate-sub" id="js-error-text" style="margin-bottom:0"></div>
+    <div class="gate-hint">Is poora message copy karke bhejein, main is se theek karunga.</div>
+  </div>
+</div>
+
+<!-- ============ LOGIN GATE ============ -->
+<div class="gate" id="gate-login">
+  <div class="gate-card">
+    <div class="gate-logo">SAAD<span>.</span> Admin Panel</div>
+    <div class="gate-sub">Log in to manage your website content.</div>
+    <div class="gate-error" id="login-error"></div>
+    <form id="login-form">
+      <div class="field"><label>Username</label><input id="login-user" autocomplete="username" required></div>
+      <div class="field"><label>Password</label><input id="login-pass" type="password" autocomplete="current-password" required></div>
+      <button class="btn-primary" type="submit" style="width:100%">Log In</button>
+    </form>
+    <div class="gate-hint">Default login: <br>Username: <code>admin</code> &nbsp; Password: <code>Admin@123</code><br>Change this from Settings the moment you log in.</div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">SAAD<span>.</span> Admin</div>
+    <div class="nav-item active" data-section="home"><span class="ic">🏠</span> Home Page</div>
+    <div class="nav-item" data-section="about"><span class="ic">👤</span> About Page</div>
+    <div class="nav-item" data-section="services"><span class="ic">🛠</span> Services</div>
+    <div class="nav-item" data-section="portfolio"><span class="ic">🖼</span> Portfolio</div>
+    <div class="nav-item" data-section="awards"><span class="ic">🏆</span> Awards & Achievements</div>
+    <div class="nav-item" data-section="contact"><span class="ic">✉️</span> Contact & Socials</div>
+    <div class="nav-item" data-section="theme"><span class="ic">🎨</span> Color Theme</div>
+    <div class="nav-item" data-section="publish"><span class="ic">🚀</span> Publish Changes</div>
+    <div class="nav-item" data-section="settings"><span class="ic">⚙️</span> Settings</div>
+    <div class="sidebar-foot">
+      <div class="gh-status"><span class="dot"></span><span>Editing locally in this browser</span></div>
+      <button class="btn-ghost btn-sm" id="logout-btn" style="width:100%">Log Out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- HOME -->
+    <section class="section active" id="section-home">
+      <div class="main-head"><h1>Home Page</h1><p>The hero section visitors see first — headline, tagline, stats and your profile photo.</p></div>
+      <form class="panel" id="home-form">
+        <h2>Text content</h2>
+        <div class="field-row">
+          <div class="field"><label>Eyebrow label</label><input id="home-eyebrow"></div>
+          <div class="field"><label>Greeting</label><input id="home-greeting"></div>
+        </div>
+        <div class="field"><label>Your name</label><input id="home-name"></div>
+        <div class="field"><label>Role / title</label><input id="home-role"></div>
+        <div class="field"><label>Tagline</label><textarea id="home-tagline"></textarea></div>
+        <div class="field-row">
+          <div class="field"><label>Years experience (e.g. 5+)</label><input id="home-years"></div>
+          <div class="field"><label>Projects completed (e.g. 50+)</label><input id="home-projects"></div>
+        </div>
+        <div class="field"><label>Typical reply time (e.g. 24h)</label><input id="home-reply"></div>
+        <div class="save-row"><button class="btn-primary" type="submit">Save Home Page</button><span class="save-msg" id="home-save-msg"></span></div>
+      </form>
+      <div class="panel">
+        <h2>Profile photo (hero)</h2>
+        <div class="panel-sub">Shown in the large portrait frame on the Home page.</div>
+        <div class="img-upload">
+          <div id="home-profile-preview"></div>
+          <input type="file" id="home-profile-input" accept="image/*">
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section" id="section-about">
+      <div class="main-head"><h1>About Page</h1><p>Your story, mission, and about-page photo.</p></div>
+      <form class="panel" id="about-form">
+        <h2>Text content</h2>
+        <div class="field"><label>"Since" tag (e.g. Editing since 2021)</label><input id="about-since"></div>
+        <div class="field-row">
+          <div class="field"><label>Eyebrow label</label><input id="about-eyebrow"></div>
+          <div class="field"><label>Heading</label><input id="about-heading"></div>
+        </div>
+        <div class="field"><label>Paragraph 1 (HTML like &lt;strong&gt; allowed)</label><textarea id="about-p1"></textarea></div>
+        <div class="field"><label>Paragraph 2 (HTML like &lt;strong&gt; allowed)</label><textarea id="about-p2"></textarea></div>
+        <div class="field"><label>Pull quote</label><textarea id="about-quote"></textarea></div>
+        <div class="field-row">
+          <div class="field"><label>Mission eyebrow</label><input id="about-mission-eyebrow"></div>
+          <div class="field"><label>Mission statement</label><input id="about-mission"></div>
+        </div>
+        <div class="save-row"><button class="btn-primary" type="submit">Save About Page</button><span class="save-msg" id="about-save-msg"></span></div>
+      </form>
+      <div class="panel">
+        <h2>About page photo</h2>
+        <div class="img-upload">
+          <div id="about-profile-preview"></div>
+          <input type="file" id="about-profile-input" accept="image/*">
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="section" id="section-services">
+      <div class="main-head"><h1>Services</h1><p>Add, edit, remove services and set the price shown for each.</p></div>
+      <div class="panel">
+        <div id="services-list"></div>
+        <div class="save-row" style="margin-top:6px">
+          <button class="btn-ghost" type="button" id="service-add-btn">+ Add Service</button>
+          <button class="btn-primary" type="button" id="services-save-btn">Save Services</button>
+          <span class="save-msg" id="services-save-msg"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PORTFOLIO -->
+    <section class="section" id="section-portfolio">
+      <div class="main-head"><h1>Portfolio</h1><p>Add, edit or remove projects. Each project's thumbnail also appears in the featured work grid.</p></div>
+      <div class="panel">
+        <div id="portfolio-list"></div>
+        <div class="save-row" style="margin-top:6px">
+          <button class="btn-ghost" type="button" id="portfolio-add-btn">+ Add Project</button>
+          <button class="btn-primary" type="button" id="portfolio-save-btn">Save Portfolio</button>
+          <span class="save-msg" id="portfolio-save-msg"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- AWARDS -->
+    <section class="section" id="section-awards">
+      <div class="main-head"><h1>Awards & Achievements</h1><p>Add or remove recognitions — these appear in a dedicated section on the live site.</p></div>
+      <div class="panel">
+        <div id="awards-list"></div>
+        <div class="save-row" style="margin-top:6px">
+          <button class="btn-ghost" type="button" id="award-add-btn">+ Add Award</button>
+          <button class="btn-primary" type="button" id="awards-save-btn">Save Awards</button>
+          <span class="save-msg" id="awards-save-msg"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section" id="section-contact">
+      <div class="main-head"><h1>Contact & Socials</h1><p>Update how visitors can reach you.</p></div>
+      <form class="panel" id="contact-form-admin">
+        <div class="field"><label>Contact email</label><input id="contact-email" type="email"></div>
+        <div class="field"><label>Phone number</label><input id="contact-phone"></div>
+        <div class="field"><label>WhatsApp number (digits only, with country code, e.g. 923001234567)</label><input id="contact-whatsapp"></div>
+        <div class="field-row">
+          <div class="field"><label>Instagram URL</label><input id="contact-instagram"></div>
+          <div class="field"><label>LinkedIn URL</label><input id="contact-linkedin"></div>
+        </div>
+        <div class="field"><label>YouTube URL</label><input id="contact-youtube"></div>
+        <div class="save-row"><button class="btn-primary" type="submit">Save Contact & Socials</button><span class="save-msg" id="contact-save-msg"></span></div>
+      </form>
+    </section>
+
+    <!-- THEME -->
+    <section class="section" id="section-theme">
+      <div class="main-head"><h1>Color Theme</h1><p>Pick a theme — it applies across every page once you publish.</p></div>
+      <div class="panel">
+        <div class="theme-grid" id="theme-grid"></div>
+        <span class="save-msg" id="theme-save-msg" style="display:block;margin-top:14px"></span>
+      </div>
+    </section>
+
+    <!-- PUBLISH -->
+    <section class="section" id="section-publish">
+      <div class="main-head"><h1>Publish Changes</h1><p>Every edit you make is saved instantly in this browser so you never lose your work. To make those edits appear on your real, live website, download the updated file below and upload it to your GitHub repository — replacing the old one.</p></div>
+      <div class="panel">
+        <h2>Step 1 — Download your updated content file</h2>
+        <p class="panel-sub">This file holds every text change, price, project, award and photo you've edited.</p>
+        <button class="btn-primary" id="download-btn" type="button">⬇ Download content.json</button>
+      </div>
+      <div class="panel">
+        <h2>Step 2 — Upload it to GitHub</h2>
+        <p class="panel-sub">On github.com, open your website's repository, click on the existing <code>content.json</code> file, click the pencil (edit) icon, then use "Upload files" from the repo's main page and drag in the file you just downloaded — GitHub will ask to replace the old one. Commit the change.</p>
+        <p class="panel-sub">Your live site (GitHub Pages) will update automatically within about a minute.</p>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="section" id="section-settings">
+      <div class="main-head"><h1>Settings</h1><p>Change your login credentials.</p></div>
+      <form class="panel" id="password-form">
+        <h2>Change admin login</h2>
+        <div class="warn-box">You are currently using the default demo login. Change it before your site goes live.</div>
+        <div class="field" style="margin-top:16px"><label>Current password</label><input id="pw-current" type="password" required></div>
+        <div class="field-row">
+          <div class="field"><label>New username</label><input id="pw-new-user" required></div>
+          <div class="field"><label>New password</label><input id="pw-new-pass" type="password" required></div>
+        </div>
+        <div class="save-row"><button class="btn-primary" type="submit">Update Login</button><span class="save-msg" id="password-save-msg"></span></div>
+      </form>
+      <div class="panel">
+        <h2>Reset everything</h2>
+        <p class="panel-sub">Clears all local edits in this browser and restores the panel's built-in starting content. This does not affect your live website unless you publish afterward.</p>
+        <button class="btn-danger" id="reset-btn" type="button">Reset local edits</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+/* ============================================================
+   SAAD Admin Panel — logic (local-editing version)
+   No GitHub connection needed to use this panel. Every edit is
+   saved instantly in THIS browser (localStorage) so you never
+   lose work. To make edits show up on your real live website,
+   use "Publish Changes" to download the updated content.json
+   and upload it to your GitHub repository.
+   ============================================================ */
+
+/* ---------------- safety nets: never fail silently ---------------- */
+function showFatalError(message) {
+  document.querySelectorAll('.gate').forEach(g => g.style.display = 'none');
+  const box = document.getElementById('gate-js-error');
+  const txt = document.getElementById('js-error-text');
+  if (box && txt) {
+    txt.textContent = message;
+    box.style.display = 'flex';
+  } else {
+    alert('Error: ' + message);
+  }
+}
+window.addEventListener('error', (e) => {
+  showFatalError((e.error && e.error.message) || e.message || 'Unknown script error.');
+});
+window.addEventListener('unhandledrejection', (e) => {
+  showFatalError((e.reason && e.reason.message) || String(e.reason) || 'Unknown error.');
+});
+
+const LS_CREDS = 'saad_admin_creds';
+const LS_CONTENT = 'saad_admin_content';
+const DEFAULT_CREDS = { username: 'admin', password: 'Admin@123' };
+
+/* Built-in starting content, so this panel works immediately with
+   no setup, no server, and no file to fetch. Your first save
+   updates this in the browser; "Publish Changes" lets you push it
+   to your live site. */
+const DEFAULT_CONTENT = {
+  "theme": "midnight",
+  "site": {
+    "email": "hello@saad.work",
+    "phone": "+92 000 0000000",
+    "whatsapp": "920000000000",
+    "instagram": "#",
+    "linkedin": "#",
+    "youtube": "#"
+  },
+  "home": {
+    "eyebrow": "Creative Portfolio",
+    "greeting": "Hey, I'm",
+    "name": "SAAD",
+    "role": "Web Developer & Video Editor",
+    "tagline": "I build websites, Shopify stores, and edit videos that keep people watching.",
+    "yearsExperience": "5+",
+    "projectsCompleted": "50+",
+    "typicalReply": "24h",
+    "profileImage": ""
+  },
+  "about": {
+    "sinceLabel": "Editing since 2021",
+    "eyebrow": "My Story",
+    "heading": "Started for a friend. Turned into a career.",
+    "paragraph1": "I started editing videos <strong>five years ago as a hobby</strong> \u2014 helping a friend edit YouTube uploads on weekends. No formal training, just curiosity, a laptop, and a timeline full of footage.",
+    "paragraph2": "That curiosity became a love for <strong>storytelling through editing, sound design, and color grading</strong>. Today I help creators and brands turn raw footage into polished content.",
+    "quote": "I don't just cut clips together \u2014 I build a narrative that keeps the viewer watching until the very end.",
+    "missionEyebrow": "My Mission",
+    "mission": "To help creators and brands turn raw, unorganized footage into polished stories that grow their audience.",
+    "aboutImage": ""
+  },
+  "services": [
+    { "id": "s1", "icon": "\u25b6", "title": "YouTube Video Editing", "desc": "Engaging long-form edits with pacing, b-roll, captions, sound design and retention in mind.", "price": "$120" },
+    { "id": "s2", "icon": "\u2726", "title": "Short Form Reels", "desc": "Scroll-stopping vertical edits for Instagram, TikTok and YouTube Shorts.", "price": "$60" },
+    { "id": "s3", "icon": "\u25c8", "title": "Color & Sound", "desc": "Clean color grading, audio polish, music, ambience and finishing touches.", "price": "$80" },
+    { "id": "s4", "icon": "\u25c9", "title": "Channel Management", "desc": "Consistent editing support for creators who want a reliable content pipeline.", "price": "$600/mo" }
+  ],
+  "portfolio": [
+    { "id": "p1", "category": "video", "categoryLabel": "Video Editing", "title": "YouTube Story Edit", "desc": "Long-form pacing, captions, b-roll and retention-focused structure.", "image": "" },
+    { "id": "p2", "category": "short", "categoryLabel": "Short Form", "title": "Reels Content Pack", "desc": "Fast, clean social edits designed for mobile-first viewing.", "image": "" },
+    { "id": "p3", "category": "brand", "categoryLabel": "Brand", "title": "Brand Launch Film", "desc": "Cinematic pacing, color treatment and sound design for a launch.", "image": "" },
+    { "id": "p4", "category": "video", "categoryLabel": "Video Editing", "title": "Creator Channel Edit", "desc": "Consistent editing language across a recurring YouTube series.", "image": "" },
+    { "id": "p5", "category": "short", "categoryLabel": "Short Form", "title": "Vertical Story Cut", "desc": "Hook-first structure, kinetic captions and punchy transitions.", "image": "" },
+    { "id": "p6", "category": "brand", "categoryLabel": "Brand", "title": "Visual Identity Reel", "desc": "Graphics, motion and sound brought together into one visual story.", "image": "" }
+  ],
+  "awards": [
+    { "id": "a1", "title": "Top Rated Freelancer", "org": "Fiverr", "year": "2024", "desc": "Recognized for consistent 5-star client delivery." }
+  ]
+};
+
+const THEMES = {
+  "midnight": {
+    "label": "Midnight Blue",
+    "vars": {
+      "--bg": "#0a0c14",
+      "--bg-soft": "#10131e",
+      "--surface": "#141826",
+      "--surface-2": "#1b2032",
+      "--border": "rgba(255,255,255,0.08)",
+      "--border-strong": "rgba(255,255,255,0.14)",
+      "--text": "#f1f3fb",
+      "--text-dim": "#b7bcd6",
+      "--muted": "#7d84a6",
+      "--orange": "#3d7bff",
+      "--orange-soft": "#6f9dff",
+      "--blue": "#29d3ff",
+      "--blue-deep": "#1c5bff"
+    }
+  },
+  "charcoal": {
+    "label": "Charcoal Orange",
+    "vars": {
+      "--bg": "#0a0a0c",
+      "--bg-soft": "#131316",
+      "--surface": "#17171b",
+      "--surface-2": "#1e1e23",
+      "--border": "rgba(255,255,255,0.08)",
+      "--border-strong": "rgba(255,255,255,0.14)",
+      "--text": "#f4f2ec",
+      "--text-dim": "#b9b7bf",
+      "--muted": "#86848d",
+      "--orange": "#ff6a1f",
+      "--orange-soft": "#ff9457",
+      "--blue": "#29d3ff",
+      "--blue-deep": "#1c8fff"
+    }
+  },
+  "slate": {
+    "label": "Slate Purple",
+    "vars": {
+      "--bg": "#0c0a14",
+      "--bg-soft": "#131020",
+      "--surface": "#181428",
+      "--surface-2": "#201a34",
+      "--border": "rgba(255,255,255,0.08)",
+      "--border-strong": "rgba(255,255,255,0.14)",
+      "--text": "#f3f1fb",
+      "--text-dim": "#bdb7d6",
+      "--muted": "#8a83a8",
+      "--orange": "#a855f7",
+      "--orange-soft": "#c084fc",
+      "--blue": "#38bdf8",
+      "--blue-deep": "#6366f1"
+    }
+  },
+  "emerald": {
+    "label": "Emerald Dark",
+    "vars": {
+      "--bg": "#08120e",
+      "--bg-soft": "#0e1a15",
+      "--surface": "#12211a",
+      "--surface-2": "#182b22",
+      "--border": "rgba(255,255,255,0.08)",
+      "--border-strong": "rgba(255,255,255,0.14)",
+      "--text": "#eefaf3",
+      "--text-dim": "#b3d9c6",
+      "--muted": "#7ba694",
+      "--orange": "#10b981",
+      "--orange-soft": "#34d399",
+      "--blue": "#22d3ee",
+      "--blue-deep": "#0ea5e9"
+    }
+  }
+};
+
+let CONTENT = null;
+
+/* ---------------- utils ---------------- */
+function $(sel) { return document.querySelector(sel); }
+function $all(sel) { return document.querySelectorAll(sel); }
+function uid(prefix) { return prefix + Math.random().toString(36).slice(2, 8); }
+
+function toast(msg, type) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => t.classList.remove('show'), 4200);
+}
+
+function getCreds() {
+  try { return JSON.parse(localStorage.getItem(LS_CREDS)) || DEFAULT_CREDS; }
+  catch { return DEFAULT_CREDS; }
+}
+function setCreds(c) { localStorage.setItem(LS_CREDS, JSON.stringify(c)); }
+
+function loadContent() {
+  try {
+    const saved = localStorage.getItem(LS_CONTENT);
+    if (saved) return JSON.parse(saved);
+  } catch { /* ignore, fall through */ }
+  return JSON.parse(JSON.stringify(DEFAULT_CONTENT));
+}
+function persistContent() {
+  localStorage.setItem(LS_CONTENT, JSON.stringify(CONTENT));
+}
+
+/* ==================================================================
+   AUTH GATE
+   ================================================================== */
+function initLoginGate() {
+  const form = $('#login-form');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const u = $('#login-user').value.trim();
+    const p = $('#login-pass').value;
+    const creds = getCreds();
+    const err = $('#login-error');
+    if (u === creds.username && p === creds.password) {
+      err.style.display = 'none';
+      sessionStorage.setItem('saad_admin_authed', '1');
+      enterApp();
+    } else {
+      err.textContent = 'Incorrect username or password.';
+      err.style.display = 'block';
+    }
+  });
+}
+
+function logout() {
+  sessionStorage.removeItem('saad_admin_authed');
+  location.reload();
+}
+
+/* ==================================================================
+   BOOT FLOW
+   ================================================================== */
+function enterApp() {
+  $('#gate-login').classList.add('hidden');
+  CONTENT = loadContent();
+  $('#app').classList.add('active');
+  renderAll();
+  goSection('home');
+}
+
+/* ==================================================================
+   SIDEBAR NAV
+   ================================================================== */
+function goSection(name) {
+  $all('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.section === name));
+  $all('.section').forEach(el => el.classList.toggle('active', el.id === 'section-' + name));
+  window.scrollTo({ top: 0 });
+}
+
+function initNav() {
+  $all('.nav-item').forEach(el => {
+    el.addEventListener('click', () => goSection(el.dataset.section));
+  });
+  $('#logout-btn').addEventListener('click', logout);
+}
+
+/* ==================================================================
+   RENDER ALL FORMS FROM CONTENT
+   ================================================================== */
+function renderAll() {
+  renderHomeForm();
+  renderAboutForm();
+  renderServices();
+  renderPortfolio();
+  renderAwards();
+  renderContactForm();
+  renderThemePicker();
+}
+
+/* ---------- Home ---------- */
+function renderHomeForm() {
+  const h = CONTENT.home;
+  $('#home-eyebrow').value = h.eyebrow || '';
+  $('#home-greeting').value = h.greeting || '';
+  $('#home-name').value = h.name || '';
+  $('#home-role').value = h.role || '';
+  $('#home-tagline').value = h.tagline || '';
+  $('#home-years').value = h.yearsExperience || '';
+  $('#home-projects').value = h.projectsCompleted || '';
+  $('#home-reply').value = h.typicalReply || '';
+  setImgPreview('home-profile-preview', h.profileImage);
+}
+function bindHomeForm() {
+  $('#home-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    CONTENT.home.eyebrow = $('#home-eyebrow').value;
+    CONTENT.home.greeting = $('#home-greeting').value;
+    CONTENT.home.name = $('#home-name').value;
+    CONTENT.home.role = $('#home-role').value;
+    CONTENT.home.tagline = $('#home-tagline').value;
+    CONTENT.home.yearsExperience = $('#home-years').value;
+    CONTENT.home.projectsCompleted = $('#home-projects').value;
+    CONTENT.home.typicalReply = $('#home-reply').value;
+    localSave('home-save-msg');
+  });
+  bindImageInput('home-profile-input', 'home-profile-preview', (dataUrl) => {
+    CONTENT.home.profileImage = dataUrl;
+    localSave('home-save-msg');
+  });
+}
+
+/* ---------- About ---------- */
+function renderAboutForm() {
+  const a = CONTENT.about;
+  $('#about-since').value = a.sinceLabel || '';
+  $('#about-eyebrow').value = a.eyebrow || '';
+  $('#about-heading').value = a.heading || '';
+  $('#about-p1').value = a.paragraph1 || '';
+  $('#about-p2').value = a.paragraph2 || '';
+  $('#about-quote').value = a.quote || '';
+  $('#about-mission-eyebrow').value = a.missionEyebrow || '';
+  $('#about-mission').value = a.mission || '';
+  setImgPreview('about-profile-preview', a.aboutImage);
+}
+function bindAboutForm() {
+  $('#about-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const a = CONTENT.about;
+    a.sinceLabel = $('#about-since').value;
+    a.eyebrow = $('#about-eyebrow').value;
+    a.heading = $('#about-heading').value;
+    a.paragraph1 = $('#about-p1').value;
+    a.paragraph2 = $('#about-p2').value;
+    a.quote = $('#about-quote').value;
+    a.missionEyebrow = $('#about-mission-eyebrow').value;
+    a.mission = $('#about-mission').value;
+    localSave('about-save-msg');
+  });
+  bindImageInput('about-profile-input', 'about-profile-preview', (dataUrl) => {
+    CONTENT.about.aboutImage = dataUrl;
+    localSave('about-save-msg');
+  });
+}
+
+/* ---------- Contact ---------- */
+function renderContactForm() {
+  const s = CONTENT.site;
+  $('#contact-email').value = s.email || '';
+  $('#contact-phone').value = s.phone || '';
+  $('#contact-whatsapp').value = s.whatsapp || '';
+  $('#contact-instagram').value = s.instagram || '';
+  $('#contact-linkedin').value = s.linkedin || '';
+  $('#contact-youtube').value = s.youtube || '';
+}
+function bindContactForm() {
+  $('#contact-form-admin').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const s = CONTENT.site;
+    s.email = $('#contact-email').value.trim();
+    s.phone = $('#contact-phone').value.trim();
+    s.whatsapp = $('#contact-whatsapp').value.trim();
+    s.instagram = $('#contact-instagram').value.trim();
+    s.linkedin = $('#contact-linkedin').value.trim();
+    s.youtube = $('#contact-youtube').value.trim();
+    localSave('contact-save-msg');
+  });
+}
+
+/* ---------- Generic image helpers (stored as base64 directly inside content.json) ---------- */
+function setImgPreview(elId, src) {
+  const el = $('#' + elId);
+  if (src) {
+    el.innerHTML = `<img class="img-preview" src="${src}">`;
+  } else {
+    el.innerHTML = `<div class="img-preview empty">No image set</div>`;
+  }
+}
+function fileToDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+function bindImageInput(inputId, previewId, onUploaded) {
+  $('#' + inputId).addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) {
+      toast('Please choose an image under 3MB.', 'error');
+      e.target.value = '';
+      return;
+    }
+    try {
+      const dataUrl = await fileToDataURL(file);
+      setImgPreview(previewId, dataUrl);
+      onUploaded(dataUrl);
+      toast('Image saved ✓', 'success');
+    } catch (ex) {
+      toast('Could not read that image: ' + ex.message, 'error');
+    }
+  });
+}
+
+/* ---------- Services ---------- */
+function renderServices() {
+  const wrap = $('#services-list');
+  wrap.innerHTML = '';
+  CONTENT.services.forEach((s) => {
+    const el = document.createElement('div');
+    el.className = 'item-card';
+    el.innerHTML = `
+      <div class="item-card-head"><strong>${escapeHtml(s.title || 'Untitled service')}</strong>
+        <div class="item-actions"><button type="button" class="btn-ghost btn-sm" data-act="remove">Remove</button></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Icon (single symbol)</label><input data-f="icon" value="${escapeAttr(s.icon)}"></div>
+        <div class="field"><label>Price</label><input data-f="price" value="${escapeAttr(s.price)}" placeholder="e.g. $120 or $600/mo"></div>
+      </div>
+      <div class="field"><label>Title</label><input data-f="title" value="${escapeAttr(s.title)}"></div>
+      <div class="field"><label>Description</label><textarea data-f="desc">${escapeHtml(s.desc || '')}</textarea></div>`;
+    el.querySelectorAll('[data-f]').forEach(inp => {
+      inp.addEventListener('input', () => { s[inp.dataset.f] = inp.value; });
+    });
+    el.querySelector('[data-act="remove"]').addEventListener('click', () => {
+      if (!confirm('Remove this service?')) return;
+      CONTENT.services = CONTENT.services.filter(x => x.id !== s.id);
+      renderServices();
+      localSave('services-save-msg');
+    });
+    wrap.appendChild(el);
+  });
+}
+function bindServicesForm() {
+  $('#service-add-btn').addEventListener('click', () => {
+    CONTENT.services.push({ id: uid('s'), icon: '◆', title: 'New Service', desc: '', price: '' });
+    renderServices();
+  });
+  $('#services-save-btn').addEventListener('click', () => {
+    localSave('services-save-msg');
+  });
+}
+
+/* ---------- Portfolio ---------- */
+function renderPortfolio() {
+  const wrap = $('#portfolio-list');
+  wrap.innerHTML = '';
+  CONTENT.portfolio.forEach((p) => {
+    const el = document.createElement('div');
+    el.className = 'item-card';
+    const inputId = 'pf-img-' + p.id;
+    el.innerHTML = `
+      <div class="item-card-head"><strong>${escapeHtml(p.title || 'Untitled project')}</strong>
+        <div class="item-actions"><button type="button" class="btn-ghost btn-sm" data-act="remove">Remove</button></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Category key</label><input data-f="category" value="${escapeAttr(p.category)}" placeholder="video / short / brand"></div>
+        <div class="field"><label>Category label shown on card</label><input data-f="categoryLabel" value="${escapeAttr(p.categoryLabel)}"></div>
+      </div>
+      <div class="field"><label>Title</label><input data-f="title" value="${escapeAttr(p.title)}"></div>
+      <div class="field"><label>Description</label><textarea data-f="desc">${escapeHtml(p.desc || '')}</textarea></div>
+      <div class="field"><label>Thumbnail image</label>
+        <div class="img-upload">
+          <div id="preview-${p.id}"></div>
+          <input type="file" id="${inputId}" accept="image/*">
+        </div>
+      </div>`;
+    el.querySelectorAll('[data-f]').forEach(inp => {
+      inp.addEventListener('input', () => { p[inp.dataset.f] = inp.value; });
+    });
+    el.querySelector('[data-act="remove"]').addEventListener('click', () => {
+      if (!confirm('Remove this project?')) return;
+      CONTENT.portfolio = CONTENT.portfolio.filter(x => x.id !== p.id);
+      renderPortfolio();
+      localSave('portfolio-save-msg');
+    });
+    wrap.appendChild(el);
+    setImgPreview('preview-' + p.id, p.image);
+    bindImageInput(inputId, 'preview-' + p.id, (dataUrl) => {
+      p.image = dataUrl;
+      localSave('portfolio-save-msg');
+    });
+  });
+}
+function bindPortfolioForm() {
+  $('#portfolio-add-btn').addEventListener('click', () => {
+    CONTENT.portfolio.push({ id: uid('p'), category: 'video', categoryLabel: 'Video Editing', title: 'New Project', desc: '', image: '' });
+    renderPortfolio();
+  });
+  $('#portfolio-save-btn').addEventListener('click', () => {
+    localSave('portfolio-save-msg');
+  });
+}
+
+/* ---------- Awards ---------- */
+function renderAwards() {
+  const wrap = $('#awards-list');
+  wrap.innerHTML = '';
+  if (!CONTENT.awards) CONTENT.awards = [];
+  CONTENT.awards.forEach((a) => {
+    const el = document.createElement('div');
+    el.className = 'item-card';
+    el.innerHTML = `
+      <div class="item-card-head"><strong>${escapeHtml(a.title || 'Untitled award')}</strong>
+        <div class="item-actions"><button type="button" class="btn-ghost btn-sm" data-act="remove">Remove</button></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Organization</label><input data-f="org" value="${escapeAttr(a.org)}"></div>
+        <div class="field"><label>Year</label><input data-f="year" value="${escapeAttr(a.year)}"></div>
+      </div>
+      <div class="field"><label>Title</label><input data-f="title" value="${escapeAttr(a.title)}"></div>
+      <div class="field"><label>Description</label><textarea data-f="desc">${escapeHtml(a.desc || '')}</textarea></div>`;
+    el.querySelectorAll('[data-f]').forEach(inp => {
+      inp.addEventListener('input', () => { a[inp.dataset.f] = inp.value; });
+    });
+    el.querySelector('[data-act="remove"]').addEventListener('click', () => {
+      if (!confirm('Remove this award?')) return;
+      CONTENT.awards = CONTENT.awards.filter(x => x.id !== a.id);
+      renderAwards();
+      localSave('awards-save-msg');
+    });
+    wrap.appendChild(el);
+  });
+}
+function bindAwardsForm() {
+  $('#award-add-btn').addEventListener('click', () => {
+    CONTENT.awards.push({ id: uid('a'), title: 'New Award', org: '', year: '', desc: '' });
+    renderAwards();
+  });
+  $('#awards-save-btn').addEventListener('click', () => {
+    localSave('awards-save-msg');
+  });
+}
+
+/* ---------- Theme ---------- */
+function renderThemePicker() {
+  const wrap = $('#theme-grid');
+  wrap.innerHTML = '';
+  Object.entries(THEMES).forEach(([key, theme]) => {
+    const el = document.createElement('div');
+    el.className = 'theme-card' + (CONTENT.theme === key ? ' selected' : '');
+    el.dataset.key = key;
+    const v = theme.vars;
+    el.innerHTML = `
+      <div class="theme-swatch">
+        <span style="background:${v['--bg']}"></span>
+        <span style="background:${v['--surface']}"></span>
+        <span style="background:${v['--orange']}"></span>
+        <span style="background:${v['--blue']}"></span>
+      </div>
+      <div class="theme-card-body">
+        <strong>${theme.label}</strong>
+        <small>${key}</small>
+        ${CONTENT.theme === key ? '<div class="theme-badge">✓ Active theme</div>' : ''}
+      </div>`;
+    el.addEventListener('click', () => {
+      CONTENT.theme = key;
+      renderThemePicker();
+      localSave('theme-save-msg');
+    });
+    wrap.appendChild(el);
+  });
+}
+
+/* ---------- Publish (download) ---------- */
+function bindPublish() {
+  $('#download-btn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(CONTENT, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'content.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('content.json downloaded — upload it to GitHub to publish.', 'success');
+  });
+}
+
+/* ---------- Settings ---------- */
+function bindSettingsForm() {
+  $('#password-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const creds = getCreds();
+    const cur = $('#pw-current').value, nu = $('#pw-new-user').value.trim(), np = $('#pw-new-pass').value;
+    const msg = $('#password-save-msg');
+    if (cur !== creds.password) {
+      msg.textContent = 'Current password is incorrect.'; msg.className = 'save-msg err'; msg.style.display = 'block';
+      return;
+    }
+    if (!nu || !np || np.length < 6) {
+      msg.textContent = 'Enter a username and a new password (6+ characters).'; msg.className = 'save-msg err'; msg.style.display = 'block';
+      return;
+    }
+    setCreds({ username: nu, password: np });
+    msg.textContent = 'Login credentials updated. Use the new username & password next time you log in.';
+    msg.className = 'save-msg'; msg.style.display = 'block';
+    $('#password-form').reset();
+  });
+
+  $('#reset-btn').addEventListener('click', () => {
+    if (!confirm('This clears all local edits in this browser and restores the starting content. Continue?')) return;
+    localStorage.removeItem(LS_CONTENT);
+    CONTENT = loadContent();
+    renderAll();
+    toast('Local edits reset.', 'success');
+  });
+}
+
+/* ---------- Save helper ---------- */
+function localSave(msgElId) {
+  persistContent();
+  const msg = $('#' + msgElId);
+  if (msg) {
+    msg.textContent = 'Saved in this browser. Go to "Publish Changes" to make it live.';
+    msg.className = 'save-msg'; msg.style.display = 'block';
+    clearTimeout(msg._t); msg._t = setTimeout(() => msg.style.display = 'none', 6000);
+  }
+  toast('Saved locally ✓', 'success');
+}
+
+/* ---------- tiny escaping helpers ---------- */
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+}
+function escapeAttr(str) {
+  return String(str || '').replace(/"/g, '&quot;');
+}
+
+/* ==================================================================
+   INIT
+   ================================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  initLoginGate();
+  initNav();
+  bindHomeForm();
+  bindAboutForm();
+  bindServicesForm();
+  bindPortfolioForm();
+  bindAwardsForm();
+  bindContactForm();
+  bindPublish();
+  bindSettingsForm();
+
+  if (sessionStorage.getItem('saad_admin_authed') === '1') {
+    enterApp();
+  }
+});
+
+</script>
+</body>
+</html>
